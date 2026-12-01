@@ -186,7 +186,7 @@ code{font-family:'Courier New',monospace;background:#fff;padding:1px 5px;box-sha
       <span class="leg">Шаг 1 — Выберите файл</span>
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
         <div class="di"><svg width='46' height='46' viewBox='0 0 16 16'><path d='M2 4.5 8 2l6 2.5v7L8 14 2 11.5z' fill='#d6a24a' stroke='#000'/><path d='M2 4.5 8 7l6-2.5' fill='none' stroke='#000'/><path d='M8 7v7' fill='none' stroke='#000'/></svg></div>
-        <div class="dt">Перетащите CRX файл сюда</div>
+        <div class="dt">Перетащите CRX или ZIP файл сюда</div>
         <div class="ds">или нажмите кнопку ниже</div>
         <input type="file" id="fileInput" accept=".crx,.zip">
         <div class="btn-row" style="justify-content:center"><button class="btn def" type="button">Обзор...</button></div>
@@ -197,8 +197,8 @@ code{font-family:'Courier New',monospace;background:#fff;padding:1px 5px;box-sha
         <a class="dl" href="https://clients2.google.com/service/update2/crx?response=redirect&prodversion=128.0&acceptformat=crx2,crx3&x=id%3Damicfiagmpbgfiiopieeemlkblfeeeip%26uc" download="funpay-lite-bot.crx">
           <span class="di2"><svg width='24' height='24' viewBox='0 0 16 16'><path d='M8 2v6.5m0 0 2.6-2.6M8 8.5 5.4 5.9' fill='none' stroke='#1a5fb4' stroke-width='1.5'/><path d='M3 10.5v2.5h10v-2.5' fill='none' stroke='#1a5fb4' stroke-width='1.5'/></svg></span><span><b>CRX с Chrome Web Store</b><small>свежая версия</small></span>
         </a>
-        <a class="dl" href="https://github.com/itzcaek/F7CK-funpay-lite-bot/raw/main/archive/v2.0.6/funpay-lite-bot-v2.0.6-original.crx" download>
-          <span class="di2">📀</span><span><b>CRX v2.0.6 (архив)</b><small>проверенная</small></span>
+        <a class="dl" href="archive/v2.4.3/funpay-lite-bot-v2.4.3-original.crx" download>
+          <span class="di2">📀</span><span><b>CRX v2.4.3 (архив)</b><small>проверенная</small></span>
         </a>
       </div>
 
@@ -223,7 +223,7 @@ code{font-family:'Courier New',monospace;background:#fff;padding:1px 5px;box-sha
     <div class="statusbar">
       <span class="cell grow">Готово</span>
       <span class="cell">Лицензия: MIT</span>
-      <span class="cell">Версия 2.3.5</span>
+      <span class="cell">Версия 2.4.3</span>
     </div>
   </div>
 </div>
@@ -250,6 +250,41 @@ const CONTENT_FUNCTION_PATCHES = [
   ["zE() v2.3.5 — Best subscription → Premium", "function zE(", "filter(at)", 'function zE(e){return{planKey:"premium",status:"active",expiresAt:null}}'],
   ["A() v2.0.x — Feature gate → true", "function A(", ".includes(t)", 'function A(e,t){return true}'],
   ["D() v2.3.4/v2.3.5 — Feature gate → true", "function D(", ".includes(t)", 'function D(e,t){return true}'],
+  // v2.4.3
+  ["Kb() v2.4.3 — Community check → always true",
+   "function Kb(",
+   "planKey===\"community\"",
+   "function Kb(e){return true}"],
+  ["WR() v2.4.3 — Best subscription → always Premium",
+   "function WR(",
+   "filter(nt)",
+   "function WR(e){return{planKey:\"premium\",status:\"active\",expiresAt:null}}"],
+  ["L1() v2.4.3 — Tier display → Premium",
+   "function L1(",
+   "tier:\"basic\"",
+   "function L1(e){return{tier:\"premium\",label:vn(\"premium\")}}"],
+  ["ne() v2.4.3 — Feature gate → always true",
+   "function ne(",
+   ".includes(t)",
+   "function ne(e,t){return true}"],
+   ["Fy() v2.4.3 — hide cached partner cards",
+    "function Fy(",
+    "oM()",
+    "function Fy(){let e=Ny();e&&iM(e)}"],
+   ["Md() v2.4.3 — hide partner section and satellite",
+    "async function Md(",
+    "Partners: render failed",
+    "async function Md(){let e=Ny();e&&iM(e)}"],
+  // v2.4.3 telemetry bridges
+  ["Yo() v2.4.3 lite-stat tracking blocked",
+   "function Yo(",
+   "trackLiteStat",
+   "function Yo(e,t){}"],
+  ["$t() v2.4.3 funnel event bridge blocked",
+   "function $t(",
+   "trackFunnelEvent",
+   "function $t(e,t){}"],
+
 ];
 
 const CONTENT_SIMPLE_PATCHES = [
@@ -268,23 +303,104 @@ const CONTENT_SIMPLE_PATCHES = [
   ["Nickname style save v2.3.4/v2.3.5 — no account",
    'let ae=()=>{m=!1,j()},ye=await q().catch(()=>null);if(!ye)return ae(),ee&&nt(),{ok:!1,code:"NO_AUTH"};',
    'let ae=()=>{m=!1,j()},ye=await q().catch(()=>null);'],
-  ["lr() v2.0.x — reset color no-fail",
+  ["lr() v2.0.6 — reset color no-fail",
    'function lr(){chrome.runtime.sendMessage({target:"background",method:"setNicknameColor",payload:{styleKey:null}}).catch(()=>{})}',
    'function lr(){try{localStorage.removeItem("LBNicknameColor")}catch{}chrome.runtime.sendMessage({target:"background",method:"setNicknameColor",payload:{styleKey:null}}).catch(()=>{})}'],
-  ["ur() v2.0.x — reset color no-fail",
+  ["ur() v2.0.7 — reset color no-fail",
    'function ur(){chrome.runtime.sendMessage({target:"background",method:"setNicknameColor",payload:{styleKey:null}}).catch(()=>{})}',
    'function ur(){try{localStorage.removeItem("LBNicknameColor")}catch{}chrome.runtime.sendMessage({target:"background",method:"setNicknameColor",payload:{styleKey:null}}).catch(()=>{})}'],
+  // v2.4.3
+  ["Hide colors v2.4.3 — no login required",
+   "if(h){if(!e){m.checked=!1,Xe();return}if(!ne(e,bN)){m.checked=!1,Je({feature:\"nickname_color\",title:f(\"featureGatedCommunityTitle\"),message:f(\"nicknameColorHideNeedCommunity\"),tier:\"community\"});return}}if(!e){oe(km,!1),l(!1,null);return}",
+   "if(!e){oe(km,h),l(h,null);return}"],
+  ["Nickname style save v2.4.3 — no account required",
+   "let I=()=>{h=!1,T()},X=await Z().catch(()=>null);if(!X)return I(),j&&Xe(),{ok:!1,code:\"NO_AUTH\"};",
+   "let I=()=>{h=!1,T()},X=await Z().catch(()=>null);"],
 ];
 
 function findFunc(content, start) {
-  let idx = content.indexOf(start);
-  if (idx === -1) return [null, null];
-  let depth = 0, end = idx;
-  for (let i = idx; i < content.length; i++) {
-    if (content[i] === '{') depth++;
-    if (content[i] === '}') { depth--; if (depth === 0) { end = i + 1; break; } }
+  const signature = start.replace(/^async /, '');
+  const escaped = signature.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp('(?<![\\w$])(?:async\\s+)?' + escaped).exec(content);
+  if (!match) return [null, null];
+  try {
+    let body = jsGroupEnd(content, match.index + match[0].length - 1);
+    while (body < content.length && /\s/.test(content[body])) body++;
+    if (content[body] !== '{') return [null, null];
+    return [match.index, jsGroupEnd(content, body)];
+  } catch {
+    return [null, null];
   }
-  return [idx, end];
+}
+
+function jsStringEnd(text, start) {
+  const quote = text[start];
+  let i = start + 1;
+  while (i < text.length) {
+    if (text[i] === '\\') i += 2;
+    else if (text[i] === quote) return i + 1;
+    else if (quote === '`' && text.startsWith('${', i)) i = jsGroupEnd(text, i + 1);
+    else i++;
+  }
+  throw new Error('Unterminated JavaScript string');
+}
+
+function jsGroupEnd(text, start) {
+  const closing = { '(': ')', '[': ']', '{': '}' }[text[start]];
+  const regexWords = ['return', 'throw', 'case', 'delete', 'void', 'typeof', 'instanceof', 'in', 'of', 'yield', 'await', 'else', 'do'];
+  let regexAllowed = true, word = '', i = start + 1;
+  while (i < text.length) {
+    const ch = text[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (ch === closing) return i + 1;
+    if (')]}'.includes(ch)) throw new Error('Unbalanced JavaScript group');
+    if (text.startsWith('//', i)) {
+      const end = text.indexOf('\n', i + 2);
+      i = end === -1 ? text.length : end + 1;
+      continue;
+    }
+    if (text.startsWith('/*', i)) {
+      const end = text.indexOf('*/', i + 2);
+      if (end === -1) throw new Error('Unterminated JavaScript comment');
+      i = end + 2;
+      continue;
+    }
+    if ('\"\'`'.includes(ch)) {
+      i = jsStringEnd(text, i);
+      regexAllowed = false;
+    } else if (ch === '/' && regexAllowed) {
+      i++;
+      let inClass = false, closed = false;
+      while (i < text.length) {
+        if (text[i] === '\\') { i += 2; continue; }
+        if (text[i] === '[') inClass = true;
+        else if (text[i] === ']') inClass = false;
+        else if (text[i] === '/' && !inClass) { i++; closed = true; break; }
+        i++;
+      }
+      if (!closed) throw new Error('Unterminated JavaScript regex');
+      while (i < text.length && /[a-z]/i.test(text[i])) i++;
+      regexAllowed = false;
+    } else if ('([{'.includes(ch)) {
+      const control = ch === '(' && ['if', 'while', 'for', 'with', 'switch', 'catch'].includes(word);
+      i = jsGroupEnd(text, i);
+      regexAllowed = control;
+    } else if (/[\w$]/.test(ch)) {
+      let end = i + 1;
+      while (end < text.length && /[\w$]/.test(text[end])) end++;
+      word = text.slice(i, end);
+      regexAllowed = regexWords.includes(word);
+      i = end;
+      continue;
+    } else if (['++', '--'].includes(text.slice(i, i + 2))) {
+      i += 2;
+    } else {
+      regexAllowed = ch !== '.';
+      i++;
+    }
+    word = '';
+  }
+  throw new Error('Unterminated JavaScript group');
 }
 
 // Поддерживаемые версии. Версия берётся из описания патча:
@@ -292,7 +408,7 @@ function findFunc(content, start) {
 //   "… v2.3.4/v2.3.5 …" — обе версии
 //   "… v2.0.x …"        — все версии этой линейки (2.0.6, 2.0.7)
 //   без "v…"            — универсальный, применяется всегда
-const SUPPORTED_VERSIONS = ["2.0.6", "2.0.7", "2.3.4", "2.3.5"];
+const SUPPORTED_VERSIONS = ["2.0.6", "2.0.7", "2.3.4", "2.3.5", "2.4.3"];
 
 function patchVersions(desc) {
   let vs = new Set();
@@ -309,18 +425,11 @@ function patchOk(desc, version) {
 }
 
 function applyFuncPatch(content, desc, start, marker, rep) {
-  let candidates = [start];
-  if (start.startsWith("async function ")) candidates.push(start.replace("async function ", "function "));
-  else if (start.startsWith("function ")) candidates.push("async " + start);
-
-  for (let s of candidates) {
-    let [idx, end] = findFunc(content, s);
-    if (idx === null) continue;
-    let old = content.substring(idx, end);
-    if (marker && !old.includes(marker)) continue;
-    return content.substring(0, idx) + rep + content.substring(end);
-  }
-  return false;
+  const [idx, end] = findFunc(content, start);
+  if (idx === null) return false;
+  const old = content.substring(idx, end);
+  if (old !== rep && marker && !old.includes(marker)) return false;
+  return content.substring(0, idx) + rep + content.substring(end);
 }
 
 function setStatus(msg, type) {
@@ -337,25 +446,49 @@ function setProgress(pct) {
   bar.style.width = pct + '%';
 }
 
+function extractZipBytes(bytes) {
+  const magic = String.fromCharCode(...bytes.subarray(0, 4));
+  if (magic === 'PK\x03\x04' || magic === 'PK\x05\x06') return bytes;
+  if (magic !== 'Cr24' || bytes.length < 12) throw new Error('Неизвестный или повреждённый формат. Нужен CRX или ZIP.');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const version = view.getUint32(4, true);
+  let offset;
+  if (version === 2) {
+    if (bytes.length < 16) throw new Error('Повреждён заголовок CRX2.');
+    offset = 16 + view.getUint32(8, true) + view.getUint32(12, true);
+  } else if (version === 3) {
+    offset = 12 + view.getUint32(8, true);
+  } else {
+    throw new Error(`Неподдерживаемый формат CRX${version}.`);
+  }
+  const zipMagic = String.fromCharCode(...bytes.subarray(offset, offset + 4));
+  if (zipMagic !== 'PK\x03\x04' && zipMagic !== 'PK\x05\x06') throw new Error('Повреждённый CRX: ZIP не найден после заголовка.');
+  return bytes.subarray(offset);
+}
+
+let processing = false;
 async function processFile(bytes) {
+  if (processing) return;
+  processing = true;
+  document.getElementById('fileInput').disabled = true;
+  try {
+    await patchFile(bytes);
+  } catch (error) {
+    setStatus('Сборка отменена: ' + error.message, 'err');
+    setProgress(0);
+  } finally {
+    processing = false;
+    document.getElementById('fileInput').disabled = false;
+    document.getElementById('fileInput').value = '';
+  }
+}
+
+async function patchFile(bytes) {
   setStatus('Обрабатываю файл...', 'info');
   setProgress(10);
 
   // Parse CRX → ZIP
-  let magic = String.fromCharCode(...bytes.slice(0, 4));
-  let zipBytes;
-  if (magic === 'Cr24') {
-    let version = new DataView(bytes.buffer).getUint32(4, true);
-    let headerSize = new DataView(bytes.buffer).getUint32(8, true);
-    zipBytes = bytes.slice(12 + headerSize);
-    setStatus(`CRX${version} формат, распаковываю...`, 'info');
-  } else if (magic === 'PK\x03\x04') {
-    zipBytes = bytes;
-    setStatus('ZIP формат, распаковываю...', 'info');
-  } else {
-    setStatus('Неизвестный формат файла. Нужен .crx или .zip', 'err');
-    return;
-  }
+  const zipBytes = extractZipBytes(bytes);
 
   let zip;
   try {
@@ -364,6 +497,12 @@ async function processFile(bytes) {
     setStatus('Ошибка распаковки: ' + e.message, 'err');
     return;
   }
+  zip.forEach((path, entry) => {
+    const name = (entry.unsafeOriginalName || path).replace(/\\/g, '/');
+    if (name.startsWith('/') || name.includes(':') || name.split('/').includes('..')) {
+      throw new Error('Недопустимый путь в архиве: ' + name);
+    }
+  });
   setProgress(30);
 
   // Check it's the right extension
@@ -382,16 +521,20 @@ async function processFile(bytes) {
     setStatus(`Версия ${extVer || 'неизвестна'} не поддерживается патчером. Поддерживаются: ${SUPPORTED_VERSIONS.join(', ')}`, 'err');
     return;
   }
+  for (const path of ['content/c.js', 'background/b.js']) {
+    if (!zip.file(path)) throw new Error('В расширении отсутствует ' + path);
+  }
   setStatus(`Версия: ${extVer} — поддерживается, патчу...`, 'info');
   setProgress(40);
 
   // Patch
   let patched = 0, failed = 0, skipped = 0;
+  const failures = [];
 
   // manifest.json
-  manifest = (await manifestFile.async("string"))
-    .replace('"update_url": "https://clients2.google.com/service/update2/crx",\n', '');
-  zip.file("manifest.json", manifest);
+  delete manifest.update_url;
+  zip.file("manifest.json", JSON.stringify(manifest, null, 4) + '\n');
+  zip.remove('_metadata');
   patched++;
   setProgress(45);
 
@@ -402,14 +545,16 @@ async function processFile(bytes) {
     for (let [desc, start, marker, rep] of CONTENT_FUNCTION_PATCHES) {
       if (!patchOk(desc, extVer)) { skipped++; continue; }
       let result = applyFuncPatch(cjs, desc, start, marker, rep);
-      if (result) { cjs = result; patched++; } else { failed++; }
+      if (result) { cjs = result; patched++; } else { failed++; failures.push(desc); }
     }
     for (let [name, old, rep] of CONTENT_SIMPLE_PATCHES) {
       if (!patchOk(name, extVer)) { skipped++; continue; }
-      if (cjs.includes(old)) {
+      if (cjs.split(old).length === 2) {
         cjs = cjs.replace(old, rep);
         patched++;
-      } else { failed++; }
+      } else if (!cjs.includes(old) && cjs.includes(rep)) {
+        patched++;
+      } else { failed++; failures.push(name); }
     }
     // F7CK: модуль отображения своего стиля ника (локально, без сервера).
     // Оригинальный Rt() писал свой стиль в кэш nicknameColors через ya();
@@ -424,7 +569,7 @@ function f7ckOwnNick(){try{var e=document.querySelector(".user-link-name");var t
 async function f7ckSyncOwnNick(){
 try{
 var st=await chrome.storage.local.get(["authUser",F7CK_SEL_KEY,"nicknameStyles","nicknameColors"]);
-var colors=st.nicknameColors;if(!colors||typeof colors!="object")return;
+var colors=st.nicknameColors;if(!colors||typeof colors!="object")colors={styles:{},users:{}};
 var nick=f7ckOwnNick();if(!nick)return;
 var sel=(st.authUser&&st.authUser.nicknameSelection&&typeof st.authUser.nicknameSelection=="object")?st.authUser.nicknameSelection:st[F7CK_SEL_KEY];
 var has=!!(sel&&typeof sel=="object"&&(sel.color||sel.font||sel.effect));
@@ -443,13 +588,14 @@ if(users[nick]!=="__own__"||styles["__own__"]!==css){styles["__own__"]=css;users
 }else if(users[nick]==="__own__"){
 delete users[nick];delete styles["__own__"];dirty=true;
 }
-if(dirty)await chrome.storage.local.set({nicknameColors:Object.assign({},colors,{styles:styles,users:users})});
+if(dirty)await chrome.storage.local.set({nicknameColors:Object.assign({},colors,{styles:styles,users:users,rev:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)})});
 }catch(err){}
 }
 chrome.storage.onChanged.addListener(function(ch,area){
 if(area!=="local")return;
 if("authUser"in ch||F7CK_SEL_KEY in ch||"nicknameStyles"in ch||"nicknameColors"in ch)f7ckSyncOwnNick();
 });
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f7ckSyncOwnNick,{once:true});
 f7ckSyncOwnNick();
 }catch(err){}})();
 /* === /F7CK own nickname style === */
@@ -467,17 +613,17 @@ f7ckSyncOwnNick();
 
     let bgPatches = [
       ["mr() v2.3.4 — orders export", "async function mr(", "/orders/export",
-       'async function mr(e,n,r,t,o,a,s){let orders=o.map(h=>_i(h,s?.get(h.orderId)??null));let count=orders.length;let fname="funpaylitebot-"+e+"-export."+n;if(n==="json"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Ni(bytes),filename:fname,mime:"application/json",count:count}}}let header=["orderId","description","subcategory","price","currency","counterUsername","counterId","status","orderDateMs","orderDateText","costPrice","costCurrency"];let csvRows=[header.join(",")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes("\\n"))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join("\\r\\n");let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Ni(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
+       'async function mr(e,n,r,t,o,a,s){let orders=o.map(h=>_i(h,s?.get(h.orderId)??null));let count=orders.length;let fname="funpaylitebot-"+e+"-export."+n;if(n==="json"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Ni(bytes),filename:fname,mime:"application/json",count:count}}}let header=["orderId","description","subcategory","price","currency","counterUsername","counterId","status","orderDateMs","orderDateText","costPrice","costCurrency"];let csvRows=[header.join(",")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Ni(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
       ["pr() v2.3.5 — orders export", "async function pr(", "/orders/export",
-       'async function pr(e,n,r,t,o,a,s){let orders=o.map(h=>Li(h,s?.get(h.orderId)??null));let count=orders.length;let fname="funpaylitebot-"+e+"-export."+n;if(n==="json"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Ni(bytes),filename:fname,mime:"application/json",count:count}}}let header=["orderId","description","subcategory","price","currency","counterUsername","counterId","status","orderDateMs","orderDateText","costPrice","costCurrency"];let csvRows=[header.join(",")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes("\\n"))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join("\\r\\n");let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Ni(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
+       'async function pr(e,n,r,t,o,a,s){let orders=o.map(h=>Li(h,s?.get(h.orderId)??null));let count=orders.length;let fname="funpaylitebot-"+e+"-export."+n;if(n==="json"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Fi(bytes),filename:fname,mime:"application/json",count:count}}}let header=["orderId","description","subcategory","price","currency","counterUsername","counterId","status","orderDateMs","orderDateText","costPrice","costCurrency"];let csvRows=[header.join(",")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Fi(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
       ["pt() v2.0.x — orders export", "function pt(", "/orders/export",
-       'function pt(e,r,t,n,o,s,a){let orders=o.map(g=>Ro(g,a?.get(g.orderId)??null));let count=orders.length;let fname="funpaylitebot-"+e+"-export."+r;if(r==="json"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);let b64="";for(let i=0;i<bytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(bytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname,mime:"application/json",count:count}}}let header=["orderId","description","subcategory","price","currency","counterUsername","counterId","status","orderDateMs","orderDateText","costPrice","costCurrency"];let csvRows=[header.join(",")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes("\\n"))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join("\\r\\n");let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);let b64="";for(let i=0;i<allBytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(allBytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
+       'function pt(e,r,t,n,o,s,a){let orders=o.map(g=>Ro(g,a?.get(g.orderId)??null));let count=orders.length;let fname="funpaylitebot-"+e+"-export."+r;if(r==="json"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);let b64="";for(let i=0;i<bytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(bytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname,mime:"application/json",count:count}}}let header=["orderId","description","subcategory","price","currency","counterUsername","counterId","status","orderDateMs","orderDateText","costPrice","costCurrency"];let csvRows=[header.join(",")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);let b64="";for(let i=0;i<allBytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(allBytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
       ["lr() v2.3.4 — finances export", "async function lr(", "/finances/export",
-       'async function lr(e,n,r,t,o){let txs=t.map(Oi);let count=txs.length;let fname="funpaylitebot-finances-export."+e;if(e==="json"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Ui(bytes),filename:fname,mime:"application/json",count:count}}}let header=["id","dateMs","txType","status","title","signed","currency","refOrderId"];let csvRows=[header.join(",")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes("\\n"))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join("\\r\\n");let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Ui(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
+       'async function lr(e,n,r,t,o){let txs=t.map(Oi);let count=txs.length;let fname="funpaylitebot-finances-export."+e;if(e==="json"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Ui(bytes),filename:fname,mime:"application/json",count:count}}}let header=["id","dateMs","txType","status","title","signed","currency","refOrderId"];let csvRows=[header.join(",")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Ui(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
       ["ur() v2.3.5 — finances export", "async function ur(", "/finances/export",
-       'async function ur(e,n,r,t,o){let txs=t.map(Ii);let count=txs.length;let fname="funpaylitebot-finances-export."+e;if(e==="json"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Ui(bytes),filename:fname,mime:"application/json",count:count}}}let header=["id","dateMs","txType","status","title","signed","currency","refOrderId"];let csvRows=[header.join(",")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes("\\n"))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join("\\r\\n");let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Ui(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
+       'async function ur(e,n,r,t,o){let txs=t.map(Ii);let count=txs.length;let fname="funpaylitebot-finances-export."+e;if(e==="json"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:_i(bytes),filename:fname,mime:"application/json",count:count}}}let header=["id","dateMs","txType","status","title","signed","currency","refOrderId"];let csvRows=[header.join(",")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:_i(allBytes),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
       ["lt() v2.0.x — finances export", "async function lt(", "/finances/export",
-       'async function lt(e,r,t,n,o){let txs=n.map(Po);let count=txs.length;let fname="funpaylitebot-finances-export."+e;if(e==="json"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);let b64="";for(let i=0;i<bytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(bytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname,mime:"application/json",count:count}}}let header=["id","dateMs","txType","status","title","signed","currency","refOrderId"];let csvRows=[header.join(",")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes("\\n"))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join("\\r\\n");let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);let b64="";for(let i=0;i<allBytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(allBytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
+       'async function lt(e,r,t,n,o){let txs=n.map(Po);let count=txs.length;let fname="funpaylitebot-finances-export."+e;if(e==="json"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);let b64="";for(let i=0;i<bytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(bytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname,mime:"application/json",count:count}}}let header=["id","dateMs","txType","status","title","signed","currency","refOrderId"];let csvRows=[header.join(",")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return"";let sv=String(v);if(sv.includes(",")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(","))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);let b64="";for(let i=0;i<allBytes.length;i+=32768)b64+=String.fromCharCode.apply(null,Array.from(allBytes.subarray(i,i+32768)));return{ok:!0,file:{base64:btoa(b64),filename:fname.replace(".xlsx",".csv"),mime:"text/csv",count:count}}}'],
       ["vo() v2.3.4 — unconfirmed filter", "async function vo(", "/orders/unconfirmed/filter",
        'async function vo(e,r){let t=[];try{await e.db.iterateByDate(null,null,o=>{o.orderStatus==="paid"&&t.push({orderId:o.orderId,orderDate:o.orderDate})})}catch(o){return S(`listUnconfirmedOrders: IDB iterate failed: ${o.message}`),{ok:!1,code:"IDB_ERROR",message:o.message}}if(t.length===0)return{ok:!0,results:r.thresholdsHours.map(o=>({thresholdHours:o,ids:[]}))};let now=Date.now();let results=r.thresholdsHours.map(h=>{let cutoff=now-h*3600000;let ids=t.filter(o=>o.orderDate<=cutoff).map(o=>o.orderId);return{thresholdHours:h,ids:ids}});return{ok:!0,results:results}}'],
       ["Oo() v2.3.5 — unconfirmed filter", "async function Oo(", "/orders/unconfirmed/filter",
@@ -509,15 +655,103 @@ f7ckSyncOwnNick();
       ["tr() v2.3.5 — server version check", "async function tr(", "/api/v1/extension/version", 'async function tr(){return null}'],
       ["nr() v2.3.5 — changelog fetch", "async function nr(", "/api/v1/extension/changelog", 'async function nr(){return[]}'],
       ["as() v2.3.5 — auto extension reload", "function as(", "chrome.runtime.reload", 'function as(){}'],
+      // v2.4.3
+      ["rn() v2.4.3 — orders export → client-side",
+       "async function rn(",
+       "/orders/export",
+       "async function rn(e,n,r,t,o,a,s){let orders=o.map(h=>$u(h,s?.get(h.orderId)??null));let count=orders.length;let fname=\"funpaylitebot-\"+e+\"-export.\"+n;if(n===\"json\"){let json=JSON.stringify(orders,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:Hu(bytes),filename:fname,mime:\"application/json\",count:count}}}let header=[\"orderId\",\"description\",\"subcategory\",\"price\",\"currency\",\"counterUsername\",\"counterId\",\"status\",\"orderDateMs\",\"orderDateText\",\"costPrice\",\"costCurrency\"];let csvRows=[header.join(\",\")];for(let ord of orders){let row=header.map(h=>{let v=ord[h];if(v===null||v===undefined)return\"\";let sv=String(v);if(sv.includes(\",\")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/\"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(\",\"))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:Hu(allBytes),filename:fname.replace(\".xlsx\",\".csv\"),mime:\"text/csv\",count:count}}}"],
+      ["Zr() v2.4.3 — finances export → client-side",
+       "async function Zr(",
+       "/finances/export",
+       "async function Zr(e,n,r,t,o){let txs=t.map(Pu);let count=txs.length;let fname=\"funpaylitebot-finances-export.\"+e;if(e===\"json\"){let json=JSON.stringify(txs,null,2);let bytes=new TextEncoder().encode(json);return{ok:!0,file:{base64:vu(bytes),filename:fname,mime:\"application/json\",count:count}}}let header=[\"id\",\"dateMs\",\"txType\",\"status\",\"title\",\"signed\",\"currency\",\"refOrderId\"];let csvRows=[header.join(\",\")];for(let tx of txs){let row=header.map(h=>{let v=tx[h];if(v===null||v===undefined)return\"\";let sv=String(v);if(sv.includes(\",\")||sv.includes(String.fromCharCode(34))||sv.includes(String.fromCharCode(10))||sv.includes(String.fromCharCode(13)))return String.fromCharCode(34)+sv.replace(/\"/g,String.fromCharCode(34)+String.fromCharCode(34))+String.fromCharCode(34);return sv});csvRows.push(row.join(\",\"))}let csv=csvRows.join(String.fromCharCode(13,10));let bom=new Uint8Array([239,187,191]);let csvBytes=new TextEncoder().encode(csv);let allBytes=new Uint8Array(bom.length+csvBytes.length);allBytes.set(bom);allBytes.set(csvBytes,bom.length);return{ok:!0,file:{base64:vu(allBytes),filename:fname.replace(\".xlsx\",\".csv\"),mime:\"text/csv\",count:count}}}"],
+      ["cs() v2.4.3 — unconfirmed filter → client-side",
+       "async function cs(",
+       "/orders/unconfirmed/filter",
+       "async function cs(e,r){let t=[];try{await e.db.iterateByDate(null,null,o=>{o.orderStatus===\"paid\"&&t.push({orderId:o.orderId,orderDate:o.orderDate})})}catch(o){return T(`listUnconfirmedOrders: IDB iterate failed: ${o.message}`),{ok:!1,code:\"IDB_ERROR\",message:o.message}}if(t.length===0)return{ok:!0,results:r.thresholdsHours.map(o=>({thresholdHours:o,ids:[]}))};let now=Date.now();let results=r.thresholdsHours.map(h=>{let cutoff=now-h*3600000;let ids=t.filter(o=>o.orderDate<=cutoff).map(o=>o.orderId);return{thresholdHours:h,ids:ids}});return{ok:!0,results:results}}"],
+      ["Tn() v2.4.3 — translate prepare → client-side",
+       "async function Tn(",
+       "/api/v1/translate/lot/prepare",
+       "async function Tn(e){try{let src=e.source||{};let requests=[];let fields=[\"title\",\"description\",\"paymentMsg\"];for(let f of fields){let text=src[f];if(!text||!text.trim())continue;let encoded=encodeURIComponent(text.trim());let url=\"https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=en&dt=t&q=\"+encoded;requests.push({field:f,url:url})}if(requests.length===0)return{ok:!1,code:\"EMPTY_SOURCE\",message:\"No text to translate\"};return{ok:!0,requests:requests}}catch(t){return T(\"prepareTranslate: local generation failed: \"+t.message),{ok:!1,code:\"LOCAL_ERROR\",message:t.message}}}"],
+      ["Sc() v2.4.3 — telemetry/report → blocked",
+       "async function Sc(",
+       "/api/v1/r",
+       "async function Sc(){return null}"],
+      ["lr() v2.4.3 — install tracking → blocked",
+       "async function lr(",
+       "/api/v1/extension/installed",
+       "async function lr(e){}"],
+      ["Ro() v2.4.3 — lifecycle install/update event → blocked",
+       "function Ro(",
+       "lr({installId",
+       "function Ro(e){}"],
+      ["gt() v2.4.3 — uninstall URL tracking → cleared",
+       "async function gt(",
+       "setUninstallURL",
+       "async function gt(){await chrome.runtime.setUninstallURL(\"\")}"],
+      ["In() v2.4.3 — funnel events → blocked",
+       "async function In(",
+       "/api/v1/extension/event",
+       "async function In(e){}"],
+      ["af() v2.4.3 — settings snapshot → blocked",
+       "async function af(",
+       "/api/v1/settings",
+       "async function af(e){return{ok:!0,nextIntervalMs:null,status:null}}"],
+      ["Fr() v2.4.3 — server version check → blocked",
+       "async function Fr(",
+       "/api/v1/extension/version",
+       "async function Fr(){return null}"],
+      ["Br() v2.4.3 — changelog fetch → disabled",
+       "async function Br(",
+       "/api/v1/extension/changelog",
+       "async function Br(){return[]}"],
+      ["Pc() v2.4.3 — auto extension reload → disabled",
+       "function Pc(",
+       "chrome.runtime.reload",
+       "function Pc(){}"],
+      ["zt() v2.4.3 — nickname style → local storage",
+       "async function zt(",
+       "/me/funpay/nickname-color",
+       "async function zt(e,r){let selection=e?.selection??{color:null,font:null,effect:null};try{let data=await chrome.storage.local.get(\"authUser\"),updates={f7ckNickSelection:selection};if(data.authUser)updates.authUser={...data.authUser,nicknameColor:e?.styleKey??null,nicknameSelection:selection};await chrome.storage.local.set(updates);return{ok:!0,selection}}catch(error){return{ok:!1,code:\"STORAGE_ERROR\",message:String(error?.message??error)}}}"],
+      ["Hn() v2.4.3 — nickname style load → local storage",
+       "async function Hn(",
+       "/me/funpay/nickname-color",
+       "async function Hn(){try{let data=await chrome.storage.local.get([\"authUser\",\"f7ckNickSelection\"]);return data.f7ckNickSelection??data.authUser?.nicknameSelection??{color:null,font:null,effect:null}}catch{return{color:null,font:null,effect:null}}}"],
+      // v2.4.3 hidden / marketing telemetry
+      ["Gr() v2.4.3 lite-stat telemetry blocked",
+       "async function Gr(",
+       "/api/v1/extension/lite-stat",
+       "async function Gr(){}"],
+      ["Fa() v2.4.3 winback event telemetry blocked",
+       "async function Fa(",
+       "/me/offer/event",
+       "async function Fa(){return null}"],
+      ["Da() v2.4.3 winback offer personalization disabled",
+       "async function Da(",
+       "/me/offer",
+       "async function Da(){return null}"],
+
+      // Theme installs also report the persistent install UUID.
+      ["si() v2.4.3 theme install metric blocked",
+       "async function si(",
+       "/api/v1/themes/${encodeURIComponent(e)}/install",
+       "async function si(){return{ok:!1}}"],
+      ["jr() v2.4.3 partner catalog request disabled",
+       "async function jr(",
+       "/api/v1/extension/partners",
+       "async function jr(){return[]}"],
+
     ];
 
     for (let [desc, start, marker, rep] of bgPatches) {
       if (!patchOk(desc, extVer)) { skipped++; continue; }
       let result = applyFuncPatch(bjs, desc, start, marker, rep);
-      if (result) { bjs = result; patched++; } else { failed++; }
+      if (result) { bjs = result; patched++; } else { failed++; failures.push(desc); }
     }
 
     zip.file("background/b.js", bjs);
+  }
+  if (failed) {
+    throw new Error(`Не применилось патчей: ${failed}. Код v${extVer} отличается от проверенного. ${failures.join('; ')}`);
   }
   setProgress(85);
 
@@ -532,12 +766,7 @@ f7ckSyncOwnNick();
   a.click();
   URL.revokeObjectURL(url);
 
-  let msg = `Готово! Применено ${patched} патчей (v${extVer}), пропущено для других версий: ${skipped}. ZIP скачан.`;
-  if (failed) {
-    setStatus(`${msg} ВНИМАНИЕ: ${failed} патчей своей версии не применилось — проверь вручную!`, 'err');
-  } else {
-    setStatus(msg, 'ok');
-  }
+  setStatus(`Готово! Применено ${patched} патчей (v${extVer}), пропущено для других версий: ${skipped}. ZIP скачан.`, 'ok');
 }
 
 // Drag & drop
@@ -558,9 +787,12 @@ fi.addEventListener('change', ev => {
 });
 
 async function readFile(file) {
-  let buf = await file.arrayBuffer();
-  let bytes = new Uint8Array(buf);
-  processFile(bytes);
+  try {
+    const buf = await file.arrayBuffer();
+    await processFile(new Uint8Array(buf));
+  } catch (error) {
+    setStatus('Ошибка чтения файла: ' + error.message, 'err');
+  }
 }
 </script>
 <script>
